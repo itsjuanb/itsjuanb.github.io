@@ -1,12 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
 
-:root {
+:root {           /* 0.5 is here guys */
     --orange: #ff7900;
     --hot-orange: #ff4d00;
     --yellow: #ffe66d;
-    --ink: #19130e;
-    --paper: #fff4dc;
+    --ink: #000;
+    --paper: #fff;
     --white: #fffdf6;
+    --cream: #fffdf6;
+    --halftone: rgba(0, 0, 0, 0.19);
 }
 
 * {
@@ -22,7 +24,7 @@ body {
     background: var(--orange);
     color: var(--ink);
     font-family: "Space Mono", "Courier New", monospace;
-    line-height: 1.6;
+    line-height: 1.5;
 }
 
 ::selection {
@@ -55,33 +57,44 @@ button {
     color: white;
 }
 
+
+
 .masthead {
-    padding: 35px 20px 24px;
-    text-align: center;
-    border-bottom: 5px solid var(--ink);
-    background:
-        radial-gradient(circle, rgba(25, 19, 14, 0.09) 1px, transparent 1.5px);
-    background-size: 13px 13px;
+    position: relative;
+    isolation: isolate;
+    padding: 18px clamp(14px, 3vw, 36px) 0;
+    overflow: visible;
+    background-color: var(--orange);
+    background-image: radial-gradient(
+        circle,
+        var(--halftone) 3px,
+        transparent 3.5px
+    );
+    background-size: 24px 24px;
+    border: none;
+    box-shadow: none;
+    text-align: left;
 }
 
-.tiny-label,
-.eyebrow,
-.section-number {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-}
-
-#logo {
-    display: inline-block;
+#logo,
+.masthead #logo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    max-width: 100%;
     margin: 0;
+    padding: 0 0 14px;
+    border-bottom: 4px solid var(--ink);
+    color: var(--ink);
     font-family: Impact, "Arial Black", sans-serif;
-    font-size: clamp(4rem, 13vw, 8rem);
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-weight: 900;
     line-height: 1;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.045em;
     text-transform: uppercase;
+    text-shadow: 2px 2px 0 var(--paper), 4px 4px 0 var(--ink);
     cursor: pointer;
-    text-shadow: 5px 5px 0 var(--paper), 9px 9px 0 var(--ink);
     transition: transform 0.15s ease;
 }
 
@@ -93,10 +106,75 @@ button {
     color: var(--paper);
 }
 
+.version-number {
+    position: absolute;
+    top: 18px;
+    right: clamp(14px, 3vw, 36px);
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-weight: 900;
+    line-height: 1;
+    z-index: 5;
+}
+
+.tiny-label,
+.eyebrow,
+.section-number {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+
+
 .subtitle {
     margin: 22px 0;
     font-weight: 700;
 }
+
+.masthead .subtitle {
+    position: relative;
+    z-index: 1;
+    margin: 22px 0 18px;
+    padding: 0;
+    font-size: 0;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.masthead .subtitle::before {
+    content: "A RANDOM WEBSITE";
+    display: block;
+    color: var(--ink);
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(2.5rem, 7vw, 6rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+}
+
+.masthead .subtitle::after {
+    content: "BY A RANDOM PERSON";
+    display: block;
+    margin-top: 6px;
+    color: var(--paper);
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(1.8rem, 5vw, 4.2rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+}
+
+.masthead-nice {
+    margin: 12px 0 24px;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(5rem, 14vw, 11rem);
+    font-weight: 900;
+    line-height: 0.78;
+    letter-spacing: -0.055em;
+}
+
+
 
 nav {
     display: flex;
@@ -123,12 +201,68 @@ nav a:hover {
     background: var(--yellow);
 }
 
+.masthead nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: stretch;
+    align-items: stretch;
+    gap: 0;
+    margin: 20px 0 0;
+    padding: 0;
+    background: var(--paper);
+    border: 0;
+    border-bottom: 4px solid var(--hot-orange);
+    box-shadow: none;
+}
+
+.masthead nav a {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 38px;
+    margin: 0;
+    padding: 7px 12px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-family: "Space Mono", monospace;
+    font-size: clamp(0.68rem, 1vw, 0.82rem);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    text-transform: lowercase;
+    white-space: normal;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.masthead nav a:nth-child(even) {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.masthead nav a:hover,
+.masthead nav a:focus-visible {
+    background: var(--hot-orange);
+    color: var(--ink);
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+}
+
+
+
 .ticker {
+    margin: 0;
+    padding: 7px 0;
     overflow: hidden;
-    padding: 10px 0;
     background: var(--ink);
     color: var(--yellow);
-    border-bottom: 4px solid var(--ink);
+    border: 0;
+    border-bottom: 3px solid var(--hot-orange);
     white-space: nowrap;
     font-size: 0.8rem;
     font-weight: 700;
@@ -153,6 +287,7 @@ nav a:hover {
         transform: translateX(-50%);
     }
 }
+
 
 main {
     width: min(900px, calc(100% - 30px));
@@ -417,12 +552,23 @@ main {
 }
 
 footer {
-    margin-top: 55px;
-    padding: 25px 15px;
+    margin: 28px 0 0;
+    padding: 24px clamp(20px, 5vw, 72px);
     background: var(--ink);
     color: var(--paper);
-    text-align: center;
+    border: 0;
+    border-top: 5px solid var(--hot-orange);
+    box-shadow: none;
+    text-align: left;
     font-size: 0.8rem;
+}
+
+footer a {
+    color: var(--yellow);
+}
+
+footer p {
+    margin: 5px 0;
 }
 
 .footer-code {
