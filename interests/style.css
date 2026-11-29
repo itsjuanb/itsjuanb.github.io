@@ -551,12 +551,23 @@ main {
 }
 
 footer {
-    margin-top: 55px;
-    padding: 25px 15px;
+    margin: 28px 0 0;
+    padding: 24px clamp(20px, 5vw, 72px);
     background: var(--ink);
     color: var(--paper);
-    text-align: center;
+    border: 0;
+    border-top: 5px solid var(--hot-orange);
+    box-shadow: none;
+    text-align: left;
     font-size: 0.8rem;
+}
+
+footer a {
+    color: var(--yellow);
+}
+
+footer p {
+    margin: 5px 0;
 }
 
 .footer-code {
