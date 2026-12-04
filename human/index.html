@@ -1,0 +1,65 @@
+<!DOCTYPE html> <!--New era, no distractions.-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello.</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>I'm starting from zero again.</h1>
+    </header>
+    <main>
+        <p>Welcome to Juan's website. To previous visitors, you may notice a sudden change. This is because I am getting rid of the previous versions of the website. The source code of the previous versions are still there in anterior commits, but the present identity of my website will evolve.
+            Now, you may be asking why. Well, I'm going to be blunt: I vibecoded the previous versions of the coding behind the websites. Being honest and transparent about how you did to get somewhere is good. I have decided I don't want any more of that going forward.
+            I am going to rebuild and rework my own website from the ground up based on my own experience. It will use HTML, CSS, and JS like before and maybe some experimentation to go outside the box. 
+        </p>
+<p>But the point is, this time around, <strong>the website will truly be mine.</strong></p>
+        <p>It won't just be this page forever, and development will still continue. Although I still believe that I had a part with the writing, design, and overall vision of my website,
+            I wanted to take this on in a new way. This is the new way. No assistance to depend on. If I'm going to commit to a project this much, it will be entirely by myself and my thought process.
+        </p>
+         <p>Thanks for reading. I'll see you around. If you want to leave feedback for anything, including the future development of this website, feel free to leave it down below.</p>
+    </main>
+
+    <section class="communications" aria-labelledby="feedback-title">
+<!--the feedback form, with formspree backend-->
+            <h2 id="feedback-title">Send me feedback</h2>
+
+            <p>
+             If there's anything you want to say to me, feel free to send a message here, whatever it may be about.
+
+            </p>
+
+            <form
+                action="https://formspree.io/f/mdeeebnl"
+                method="POST"
+                class="feedbackform"
+            >
+            <label for="feedback-msg">Your message:</label>
+            <textarea
+                    id="feedback-msg"
+                    name="message"
+                    placeholder="Insert valuable information.."
+                    rows="7"
+                    maxlength="1500"
+                    required
+                    aria-describedby="feedbackfootnote"
+                ></textarea>
+                
+                <p id="feedbackfootnote" class="footnote">
+                 Maximum 1500 characters. For your own good, do not include personal information. This is an anonymous form. One-way only. And please actually send useful stuff!
+                </p>
+                <input type="hidden" name="_subject" value="Anonymous website feedback">
+                <button type="submission" class="submit-boton">
+                    Send Your Message
+                </button>
+                </form>
+    </section>
+
+          
+    <footer>
+        <p>&copy; 2027 itsjuanb. All rights reserved.</p>
+    </footer>
+</body>
+</html>
