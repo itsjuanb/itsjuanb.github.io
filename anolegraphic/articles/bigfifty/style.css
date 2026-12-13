@@ -60,7 +60,6 @@ header h1 {
     font-family: 'Lexend', sans-serif;
     letter-spacing: -0.065em;
     line-height: 1.15;
-    text-transform: lowercase;
 }
 
 header h2 {
@@ -71,7 +70,6 @@ header h2 {
     font-family: 'Lexend', sans-serif;
     letter-spacing: -0.065em;
     line-height: 1.15;
-    text-transform: lowercase;
     text-align: left; 
 }
 
@@ -141,7 +139,7 @@ main::before {
     height: auto;
 }
 
-.anole-fence-figure figcaption {
+.images figcaption {
     margin-top: 10px;
     color: var(--muted);
     font-family: 'Lexend', sans-serif;
@@ -199,9 +197,9 @@ main::before {
 }
 
 .sidebyside img {
-    display: block;
+    display: block; 
     width: 100%;
-    height: auto 
+    height: auto; 
 }
 
 .sidebyside figcaption {
