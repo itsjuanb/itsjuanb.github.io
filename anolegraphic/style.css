@@ -147,7 +147,7 @@ main::before {
 }
 
 .anole-counter-fill {
-    width: 96%;
+    width: 100%;
     height: 100%;
     background: var(--foreground);
 }
