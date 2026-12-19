@@ -1,7 +1,179 @@
+/* ZERO POINT SIX. welcome to windows */
+const openTiles = []; 
+const launchers = new Map();
 
-/* =========================================
-  the website 0.2
-   ========================================= */
+function raiseTile(tile) {
+    if (openTiles.at(-1) === tile) return;
+    const oldIndex = openTiles.indexOf(tile);
+    if (oldIndex !== -1) openTiles.splice(oldIndex, 1);
+    openTiles.at(-1)?.classList.remove("front");
+    openTiles.push(tile);
+    tile.classList.add("front");
+    openTiles.forEach((panel, index) => panel.style.zIndex = String(10 + index));
+}
+
+function moveTile(tile, x, y) {
+    const maxX = document.documentElement.clientWidth - tile.offsetWidth - 14;
+    const maxY = window.innerHeight - tile.offsetHeight - 14;
+    tile.style.left = Math.max(8, Math.min(x, maxX)) + "px";
+    tile.style.top = Math.max(8, Math.min(y, maxY)) + "px";
+}
+
+function openTile(tile) {
+    dismissPicker();
+    if (tile.hidden) {
+        tile.hidden = false;
+        launchers.get(tile).setAttribute("aria-expanded", "true");
+        const board = document.querySelector(".board").getBoundingClientRect();
+        const step = openTiles.length * 32;
+        if (window.innerWidth <= 640) {
+            const center = (window.innerWidth - tile.offsetWidth) / 2;
+            moveTile(tile, center, window.innerHeight - tile.offsetHeight - 24 - step);
+        } else {
+            
+            const x = Math.max(board.left + board.width * 0.51, board.right - tile.offsetWidth - 48);
+            const y = Math.min(board.top + 82, window.innerHeight - tile.offsetHeight - 80);
+            moveTile(tile, x + step, Math.max(12, y) + step);
+        }
+    }
+    raiseTile(tile);
+    tile.querySelector(".titlebar h2").focus({preventScroll: true});
+}
+
+function closeTile(tile) {
+    dismissPicker();
+    if (!tile || tile.hidden) return;
+    tile.hidden = true;
+    tile.classList.remove("front");
+    openTiles.splice(openTiles.indexOf(tile), 1);
+    const launcher = launchers.get(tile);
+    launcher.setAttribute("aria-expanded", "false");
+    const next = openTiles.at(-1);
+    next?.classList.add("front");
+    const focusTarget = next ? next.querySelector(".titlebar h2") : launcher;
+    focusTarget.focus({preventScroll: true});
+}
+
+function enableDragging(tile) {
+    const handle = tile.querySelector(".titlebar h2");
+    let drag = null;
+    handle.tabIndex = 0;
+    handle.title = "Drag or use the arrow keys to move";
+    handle.setAttribute("aria-description", handle.title);
+
+    handle.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        drag = {
+            id: event.pointerId,
+            dx: event.clientX - tile.offsetLeft,
+            dy: event.clientY - tile.offsetTop
+        };
+        handle.setPointerCapture(event.pointerId);
+        handle.focus({preventScroll: true});
+    });
+    handle.addEventListener("pointermove", event => {
+        if (drag?.id !== event.pointerId) return;
+        moveTile(tile, event.clientX - drag.dx, event.clientY - drag.dy);
+    });
+    handle.addEventListener("lostpointercapture", () => { drag = null; });
+    handle.addEventListener("keydown", event => {
+        const offsets = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (!Object.hasOwn(offsets, event.key)) return;
+        event.preventDefault();
+        const [dx, dy] = offsets[event.key];
+        const step = event.shiftKey ? 40 : 10;
+        moveTile(tile, tile.offsetLeft + dx * step, tile.offsetTop + dy * step);
+    });
+}
+
+function fitTiles() {
+    for (const tile of openTiles) moveTile(tile, tile.offsetLeft, tile.offsetTop);
+}
+
+
+let visiblePicker = null;
+function dismissPicker(restoreFocus = false) {
+    if (!visiblePicker) return;
+    const { list, toggle } = visiblePicker;
+    list.remove();
+    toggle.setAttribute("aria-expanded", "false");
+    visiblePicker = null;
+    if (restoreFocus) toggle.focus({preventScroll: true});
+}
+
+function addPicker(tile) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "picker-toggle";
+    toggle.textContent = "☰";
+    toggle.title = "Open or focus a tile";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.setAttribute("aria-expanded", "false");
+    tile.querySelector(".close").before(toggle);
+
+    toggle.addEventListener("click", () => {
+        if (visiblePicker?.toggle === toggle) return dismissPicker(true);
+        dismissPicker();
+        const list = document.createElement("div");
+        list.className = "picker";
+        for (const panel of launchers.keys()) {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.textContent = panel.querySelector(".titlebar h2").textContent;
+            if (!panel.hidden) {
+                item.classList.add("running");
+                item.setAttribute("aria-label", "Focus " + item.textContent);
+            }
+            item.addEventListener("click", () => openTile(panel));
+            list.append(item);
+        }
+        tile.querySelector(".titlebar").after(list);
+        visiblePicker = { list, toggle };
+        toggle.setAttribute("aria-expanded", "true");
+        list.firstElementChild.focus({preventScroll: true});
+    });
+}
+
+function dismissOutside(event) {
+    if (!event.target.closest(".picker, .picker-toggle")) dismissPicker();
+}
+document.addEventListener("pointerdown", dismissOutside);
+document.addEventListener("focusin", dismissOutside);
+
+const sizeObserver = new ResizeObserver(fitTiles);
+for (const link of document.querySelectorAll("[data-open]")) {
+    const tile = document.getElementById(link.dataset.open);
+    if (!tile) continue;
+    launchers.set(tile, link);
+    tile.hidden = true;
+    tile.setAttribute("role", "dialog");
+    tile.querySelector(".content").tabIndex = 0;
+    link.setAttribute("aria-controls", tile.id);
+    link.setAttribute("aria-haspopup", "dialog");
+    link.setAttribute("aria-expanded", "false");
+
+    link.addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openTile(tile);
+    });
+    tile.addEventListener("pointerdown", () => raiseTile(tile));
+    tile.addEventListener("focusin", () => raiseTile(tile));
+    tile.querySelector(".close").addEventListener("click", () => closeTile(tile));
+    enableDragging(tile);
+    addPicker(tile);
+    sizeObserver.observe(tile);
+}
+document.body.classList.add("ready");
+window.addEventListener("resize", fitTiles);
+
+function openFromHash() {
+    const target = document.getElementById(location.hash.slice(1));
+    const tile = target?.closest(".tile");
+    if (tile && launchers.has(tile)) openTile(tile);
+}
+window.addEventListener("hashchange", openFromHash);
+openFromHash();
 
 const chaosButton = document.querySelector("#chaos-button");
 const buttonResult = document.querySelector("#button-result");
@@ -46,53 +218,15 @@ if (chaosButton && buttonResult) {
     });
 }
 
-
-
 const anoleScoreboard = document.querySelector(".anole-scoreboard");
-
+const catches = anoleScoreboard?.dataset.anoleCount ?? "52";
+const goal = anoleScoreboard?.dataset.anoleGoal ?? "∞";
 if (anoleScoreboard) {
-    const count = Number(anoleScoreboard.dataset.anoleCount);
-    const goal = Number(anoleScoreboard.dataset.anoleGoal);
-
-    const numberDisplay = anoleScoreboard.querySelector(":scope > strong");
-    const progress = anoleScoreboard.querySelector(".anole-progress");
-    const fill = anoleScoreboard.querySelector(".anole-progress-fill");
-    const remainingDisplay = anoleScoreboard.querySelector(".score-remaining");
-
-    if (
-        Number.isFinite(count) &&
-        Number.isFinite(goal) &&
-        count >= 0 &&
-        goal > 0 &&
-        numberDisplay &&
-        progress &&
-        fill &&
-        remainingDisplay
-    ) {
-        const safeCount = Math.min(count, goal);
-        const remaining = Math.max(0, goal - count);
-        const percentage = Math.min(100, (count / goal) * 100);
-
-        numberDisplay.innerHTML =
-            `${count} <span>/ ${goal}</span>`;
-
-        progress.setAttribute("aria-valuemax", String(goal));
-        progress.setAttribute("aria-valuenow", String(safeCount));
-        progress.setAttribute(
-            "aria-valuetext",
-            `${count} of ${goal} anoles recorded`
-        );
-
-        fill.style.width = `${percentage}%`;
-
-        remainingDisplay.textContent = remaining === 0
-            ? "GOAL REACHED!"
-            : `${remaining} REMAINING`;
-    }
+    anoleScoreboard.querySelector(".anole-score").textContent = catches + " / " + goal;
+    document.querySelectorAll("[data-catches]").forEach(el => el.textContent = catches);
 }
 
-
-
+/* Secret Mode */
 const SECRET_MESSAGES = [
     {
         title: "INTEGRITY CHECK FAILED",
@@ -192,8 +326,9 @@ function triggerGlitch() {
     const elements = [
         document.querySelector(".hero"),
         document.querySelector(".ticker"),
-        document.querySelector(".socials-section")
-    ].filter(Boolean);
+        document.querySelector(".socials-section"),
+        document.querySelector(".subtitle")
+    ].filter(el => el && !el.closest("[hidden]"));
 
     const target = elements[
         Math.floor(Math.random() * elements.length)
@@ -248,7 +383,6 @@ function startSecretMode() {
         6000
     );
 
-
     clearInterval(secretEventTimer);
     secretEventTimer = setInterval(() => {
         if (secretModeActive) runSecretEvent();
@@ -256,6 +390,9 @@ function startSecretMode() {
 }
 
 function stopSecretMode() {
+    closePipisTerminal();
+    terminalBuffer = "";
+    document.body.classList.remove("orange-protocol", "terminal-ascending", "terminal-panic");
     secretModeActive = false;
     document.body.classList.remove("secret-mode", "glitch-event");
 
@@ -279,7 +416,7 @@ function stopSecretMode() {
         logo.setAttribute("aria-pressed", "false");
     }
 
-    if (buttonResult) {
+    if (buttonResult && !buttonResult.closest("[hidden]")) {
         buttonResult.textContent =
             "secret mode deactivated. it's not even that secret more like OBVIOUS mode";
     }
@@ -294,23 +431,12 @@ function toggleSecretMode() {
 }
 
 if (logo) {
-    logo.setAttribute("role", "button");
-    logo.setAttribute("tabindex", "0");
     logo.setAttribute("aria-label", "Toggle secret mode");
     logo.setAttribute("aria-pressed", "false");
     logo.title = "itsjuanb — this logo is TOTALLY not clickable";
 
     logo.addEventListener("click", toggleSecretMode);
-
-    logo.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggleSecretMode();
-        }
-    });
 }
-
-
 
 const ticker = document.querySelector(".ticker");
 
@@ -341,23 +467,14 @@ if (ticker) {
     });
 }
 
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && secretModeActive) {
-        stopSecretMode();
-    }
-});
-
-
 if (backToTop) {
     backToTop.addEventListener("click", () => {
-        window.scrollTo({
+        (backToTop.closest(".content") || window).scrollTo({
             top: 0,
-            behavior: "smooth"
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
         });
     });
 }
-
 
 /* terminal */
 
@@ -365,7 +482,7 @@ let pipisTerminal = null;
 let terminalInput = null;
 let terminalOutput = null;
 let terminalBuffer = "";
-let terminalHistory = [];
+let previousFocus = null;
 
 function terminalPrint(message, className = "") {
     if (!terminalOutput) return;
@@ -385,6 +502,7 @@ function terminalPrint(message, className = "") {
 function openPipisTerminal() {
     if (!secretModeActive || pipisTerminal) return;
 
+    previousFocus = document.activeElement;
     pipisTerminal = document.createElement("section");
     pipisTerminal.id = "pipis-terminal";
     pipisTerminal.setAttribute("role", "dialog");
@@ -413,7 +531,9 @@ function openPipisTerminal() {
         <div class="terminal-footer">welcome to fun???</div>
     `;
 
+    pipisTerminal.setAttribute("aria-modal", "true");
     document.body.appendChild(pipisTerminal);
+    document.querySelectorAll(".desktop, #windows").forEach(el => el.inert = true);
 
     terminalOutput = pipisTerminal.querySelector(".terminal-output");
     terminalInput = pipisTerminal.querySelector("#terminal-input");
@@ -438,9 +558,8 @@ function openPipisTerminal() {
             if (!command) return;
 
             terminalPrint(`naranjapps@juan-web:~$ ${command}`, "terminal-command");
-            terminalHistory.push(command);
-            runTerminalCommand(command);
             terminalInput.value = "";
+            runTerminalCommand(command);
         }
     );
 
@@ -448,14 +567,15 @@ function openPipisTerminal() {
 }
 
 function closePipisTerminal() {
-    if (pipisTerminal) {
-        pipisTerminal.remove();
-    }
+    if (!pipisTerminal) return;
+    pipisTerminal.remove();
+    document.querySelectorAll(".desktop, #windows").forEach(el => el.inert = false);
+    previousFocus?.focus({preventScroll: true});
+    previousFocus = null;
 
     pipisTerminal = null;
     terminalInput = null;
     terminalOutput = null;
-    terminalHistory = [];
 }
 
 function runTerminalCommand(rawCommand) {
@@ -486,9 +606,8 @@ function runTerminalCommand(rawCommand) {
 
         case "anole":
             terminalPrint("ANOLE SAGA :: OFFICIAL SCOREBOARD");
-            terminalPrint("anoles caught: 36 / 50");
-            terminalPrint("remaining: 14");
-            terminalPrint("total lizards: 39");
+            terminalPrint(`anoles caught: ${catches} / ${goal}`);
+            terminalPrint("No more objectives for now. Still doing catches");
             terminalPrint("gecko saga dlc: 3 /NaNinf");
             terminalPrint("the fence... THE FENCE.");
             break;
@@ -517,7 +636,7 @@ function runTerminalCommand(rawCommand) {
         case "panic":
             terminalPrint("kernel panic: ----------------------------------------------------> pipis.");
             terminalPrint("error: P1P13(forscaryeffect).3X3 NOT RESPONDING.");
-            terminalPrint("Suggested fix: ¯\_(ツ)_/¯.");
+            terminalPrint("Suggested fix: ¯\\_(ツ)_/¯.");
             document.body.classList.add("terminal-panic");
             setTimeout(() => {
                 document.body.classList.remove("terminal-panic");
@@ -560,33 +679,42 @@ document.addEventListener("keydown", event => {
             terminalBuffer = "";
             openPipisTerminal();
         }
-    } else if (event.key === "Escape") {
-        terminalBuffer = "";
+
     }
 });
 
-
 document.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
+    // Only dismiss the topmost layer, even when a key is held down.
+    if (event.key !== "Escape" || event.repeat || event.defaultPrevented) return;
 
+    terminalBuffer = "";
     if (pipisTerminal) {
         closePipisTerminal();
+    } else if (visiblePicker) {
+        dismissPicker(true);
+    } else if (openTiles.length) {
+        closeTile(openTiles.at(-1));
     } else if (secretModeActive) {
         stopSecretMode();
     }
 });
-// im age ca rs d s
+
+/* Image cards */
 document.querySelectorAll(".interest-card-toggle").forEach((button) => {
     const panelId = button.getAttribute("aria-controls");
     const panel = document.getElementById(panelId);
 
     if (!panel) return;
 
+    const hint = button.querySelector(".interest-card-hint");
+    const originalHint = hint?.textContent;
     button.addEventListener("click", () => {
         const isExpanded =
             button.getAttribute("aria-expanded") === "true";
 
         button.setAttribute("aria-expanded", String(!isExpanded));
         panel.hidden = isExpanded;
+        if (hint) hint.textContent = isExpanded ? originalHint : "[ CLICK TO CLOSE ]";
+        if (!isExpanded) button.scrollIntoView({block: "nearest"});
     });
 });
