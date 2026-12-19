@@ -1,17 +1,17 @@
 /* ZERO POINT 6 IS HEREE */
 @font-face {
     font-family: Anton;
-    src: url("v06-assets/Anton.ttf") format("truetype");
+    src: url("files/Anton.ttf") format("truetype");
     font-display: swap;
 }
 @font-face {
     font-family: "Space Mono";
-    src: url("v06-assets/SpaceMono.ttf") format("truetype");
+    src: url("files/SpaceMono.ttf") format("truetype");
     font-display: swap;
 }
 @font-face {
     font-family: "Space Mono";
-    src: url("v06-assets/SpaceMono-Bold.ttf") format("truetype");
+    src: url("files/SpaceMono-Bold.ttf") format("truetype");
     font-weight: 700;
     font-display: swap;
 }
